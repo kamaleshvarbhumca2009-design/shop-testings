@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>1 Module Bamboo Farm</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #1a1a1a;
+      color: white;
+      text-align: center;
+      padding: 2em;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background-color: #2a2a2a;
+      padding: 2em;
+      border-radius: 10px;
+      border: 2px solid #44ff44;
+    }
+
+    input[type="number"] {
+      padding: 0.5em;
+      font-size: 1em;
+      width: 80px;
+      margin-bottom: 1em;
+    }
+
+    button {
+      background-color: #44ff44;
+      color: black;
+      padding: 0.7em 1.5em;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #33cc33;
+    }
+
+    .payment-info, .confirmation {
+      margin-top: 2em;
+      border-top: 1px solid #444;
+      padding-top: 1em;
+    }
+
+    .admin {
+      margin-top: 2em;
+      color: #aaa;
+    }
+
+    #stockDisplay {
+      font-weight: bold;
+      color: #ff4444;
+    }
+
+    select {
+      padding: 0.5em;
+      font-size: 1em;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌿 1 Module Bamboo Farm</h1>
+    <p>Price: <strong>$0.10</strong> per module</p>
+    <p>Stock: <span id="stockDisplay">10</span> modules</p>
+
+    <label for="quantity">How many modules?</label><br/>
+    <input type="number" id="quantity" min="1" value="1" /><br/>
+
+    <label for="category">Choose delivery category:</label><br/>
+    <select id="category">
+      <option value="contact">📍 Contact with coords ($0.10)</option>
+      <option value="tp">🌀 TP Category ($0.15)</option>
+    </select><br/><br/>
+
+    <button onclick="buy()">Buy</button>
+
+    <div class="payment-info hidden" id="paymentInfo">
+      <h2>✅ Order Summary</h2>
+      <p>Total Price: <span id="totalPrice"></span></p>
+      <p>Accepted Payments:</p>
+      <ul>
+        <li>📦 Google Play Gift Card</li>
+        <li>🎮 Rec Room Gift Card</li>
+        <li>💰 Google Pay (GPay)</li>
+      </ul>
+      <p>➡️ Join our <a href="https://discord.gg/dk4hvXchFh" target="_blank">Discord</a> and open a ticket with photo proof.</p>
+    </div>
+
+    <div class="admin">
+      <button onclick="editStock()">🔐 Edit Stock (Admin)</button>
+    </div>
+  </div>
+
+  <script>
+    let stock = 10; // initial stock
+
+    function buy() {
+      const qty = parseInt(document.getElementById("quantity").value);
+      const category = document.getElementById("category").value;
+      const pricePerModule = 0.10;
+      const extraFee = category === "tp" ? 0.15 : 0.10;
+      const total = (qty * pricePerModule) + extraFee;
+
+      if (qty > stock) {
+        alert("Not enough stock available.");
+        return;
+      }
+
+      document.getElementById("paymentInfo").classList.remove("hidden");
+      document.getElementById("totalPrice").textContent = `$${total.toFixed(2)}`;
+
+      // reduce stock
+      stock -= qty;
+      updateStockDisplay();
+    }
+
+    function updateStockDisplay() {
+      document.getElementById("stockDisplay").textContent = stock;
+    }
+
+    function editStock() {
+      const password = prompt("Enter admin password:");
+      if (password === "wild2015") {
+        const newStock = prompt("Enter new stock value:");
+        if (!isNaN(parseInt(newStock))) {
+          stock = parseInt(newStock);
+          updateStockDisplay();
+          alert("Stock updated.");
+        } else {
+          alert("Invalid stock number.");
+        }
+      } else {
+        alert("Incorrect password.");
+      }
+    }
+  </script>
+</body>
+</html>
