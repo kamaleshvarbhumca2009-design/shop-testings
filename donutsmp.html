@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Donut SMP Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffefcc;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #ff6f61;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header img {
+      height: 50px;
+    }
+    header .buttons {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #ffe0d6;
+    }
+    main {
+      max-width: 600px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h2 {
+      margin-top: 0;
+      color: #ff6f61;
+    }
+    .item {
+      margin-bottom: 15px;
+    }
+    .item label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    input[type="number"] {
+      width: 80px;
+      padding: 5px;
+      font-size: 16px;
+    }
+    .message {
+      margin: 10px 0;
+      font-weight: bold;
+      color: #008000;
+    }
+    .vibrant {
+      animation: vibrate 0.5s ease-in-out 3;
+      color: #ff3b3b;
+      font-weight: 900;
+    }
+    @keyframes vibrate {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="https://i.imgur.com/3k2bP0z.png" alt="Donut SMP Logo" />
+    <div class="buttons">
+      <button id="accessBtn">Access</button>
+      <button id="sellBtn">Sell Section</button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <h2>Buy Items</h2>
+    <div id="stockList"></div>
+    <div class="message" id="message"></div>
+  </main>
+
+  <script>
+    // Initial stock data (itemName: { price, quantity })
+    let stock = {
+      "Diamond Pickaxe": { price: 100, quantity: 10 },
+      "Golden Apple": { price: 50, quantity: 20 },
+      "Enchanted Book": { price: 150, quantity: 5 },
+    };
+
+    // Purchases data [{username, item, quantity}]
+    let purchases = [];
+
+    const password = "wild2015";
+
+    const stockListDiv = document.getElementById("stockList");
+    const messageDiv = document.getElementById("message");
+    const mainContent = document.getElementById("mainContent");
+
+    // Helper: Show buy form for each stock item
+    function renderBuyItems() {
+      stockListDiv.innerHTML = "";
+      for (const itemName in stock) {
+        const item = stock[itemName];
+        const div = document.createElement("div");
+        div.classList.add("item");
+        div.innerHTML = `
+          <label>${itemName} - $${item.price} (Available: ${item.quantity})</label>
+          <input type="number" min="1" max="${item.quantity}" value="1" id="qty_${itemName}" />
+          <button onclick="buyItem('${itemName}')">Buy</button>
+        `;
+        stockListDiv.appendChild(div);
+      }
+      messageDiv.textContent = "";
+    }
+
+    // Buy item function
+    window.buyItem = function(itemName) {
+      const qtyInput = document.getElementById(`qty_${itemName}`);
+      let qty = parseInt(qtyInput.value);
+      if (!qty || qty < 1) {
+        alert("Please enter a valid quantity.");
+        return;
+      }
+      if (qty > stock[itemName].quantity) {
+        alert("Not enough stock available.");
+        return;
+      }
+      // Prompt for username
+      let username = prompt(`Type your username to buy ${qty} ${itemName}(s):`);
+      if (!username) {
+        alert("You must enter a username.");
+        return;
+      }
+
+      // Update stock
+      stock[itemName].quantity -= qty;
+
+      // Save purchase
+      purchases.push({ username, item: itemName, quantity: qty });
+
+      // Show vibrant message
+      messageDiv.textContent = `Thank you, ${username}! You bought ${qty} ${itemName}(s).`;
+      messageDiv.classList.add("vibrant");
+      setTimeout(() => messageDiv.classList.remove("vibrant"), 1500);
+
+      renderBuyItems();
+    };
+
+    // Password prompt helper
+    function askPassword() {
+      return prompt("Enter password:");
+    }
+
+    // Access button functionality
+    document.getElementById("accessBtn").onclick = function() {
+      const pass = askPassword();
+      if (pass !== password) {
+        alert("Wrong password!");
+        return;
+      }
+      showAccessPage();
+    };
+
+    // Sell button functionality
+    document.getElementById("sellBtn").onclick = function() {
+      const pass = askPassword();
+      if (pass !== password) {
+        alert("Wrong password!");
+        return;
+      }
+      showSellPage();
+    };
+
+    // Show access page (purchases)
+    function showAccessPage() {
+      mainContent.innerHTML = `
+        <h2>Purchases</h2>
+        <button onclick="goBack()">Back</button>
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Item</th><th>Quantity</th></tr>
+          </thead>
+          <tbody id="purchaseTableBody"></tbody>
+        </table>
+      `;
+      const tbody = document.getElementById("purchaseTableBody");
+      tbody.innerHTML = "";
+      if (purchases.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3">No purchases yet.</td></tr>`;
+        return;
+      }
+      for (const p of purchases) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${p.username}</td><td>${p.item}</td><td>${p.quantity}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Show sell page (admin can adjust stock)
+    function showSellPage() {
+      let html = `
+        <h2>Sell Section (Change Stock)</h2>
+        <button onclick="goBack()">Back</button>
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Price</th><th>Available Stock</th><th>Set Stock</th></tr>
+          </thead>
+          <tbody>
+      `;
+      for (const itemName in stock) {
+        const item = stock[itemName];
+        html += `
+          <tr>
+            <td>${itemName}</td>
+            <td>$${item.price}</td>
+            <td>${item.quantity}</td>
+            <td><input type="number" min="0" value="${item.quantity}" id="set_${itemName}" /></td>
+          </tr>
+        `;
+      }
+      html += `
+          </tbody>
+        </table>
+        <button onclick="updateStock()">Update Stock</button>
+        <div class="message" id="sellMessage"></div>
+      `;
+      mainContent.innerHTML = html;
+    }
+
+    // Update stock based on input values
+    window.updateStock = function() {
+      const sellMessage = document.getElementById("sellMessage");
+      for (const itemName in stock) {
+        const input = document.getElementById(`set_${itemName}`);
+        let newQty = parseInt(input.value);
+        if (isNaN(newQty) || newQty < 0) {
+          sellMessage.textContent = "Please enter valid quantities.";
+          sellMessage.style.color = "red";
+          return;
+        }
+        stock[itemName].quantity = newQty;
+      }
+      sellMessage.textContent = "Stock updated successfully!";
+      sellMessage.style.color = "green";
+      renderBuyItems(); // refresh buy list stock quantities
+    }
+
+    // Back button to buy page
+    window.goBack = function() {
+      mainContent.innerHTML = `
+        <h2>Buy Items</h2>
+        <div id="stockList"></div>
+        <div class="message" id="message"></div>
+      `;
+      // Re-select elements after re-render
+      const newStockList = document.getElementById("stockList");
+      const newMessage = document.getElementById("message");
+      stockListDiv = newStockList;
+      messageDiv = newMessage;
+      renderBuyItems();
+    }
+
+    // Initial render
+    renderBuyItems();
+  </script>
+</body>
+</html>
